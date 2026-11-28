@@ -10,20 +10,22 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    # 用 Debian bookworm 容器构建，避免 Ubuntu 上造 Debian 时的源和签名密钥不匹配
+    container: debian:bookworm
     steps:
       - name: 取出代码
         uses: actions/checkout@v4
 
       - name: 安装构建依赖
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          apt-get update
+          apt-get install -y --no-install-recommends \
             live-build debootstrap dosfstools parted \
             grub-common grub-pc-bin grub-efi-amd64-bin \
             curl ca-certificates xz-utils debian-archive-keyring
 
       - name: 构建 ISO
-        run: sudo bash build/make_iso.sh
+        run: bash build/make_iso.sh
 
       - name: 校验产物
         run: |
