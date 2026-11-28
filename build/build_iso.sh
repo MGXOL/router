@@ -16,18 +16,30 @@ fi
 if ! command -v lb >/dev/null 2>&1; then
     echo "正在安装 live-build ..."
     apt-get update
-    apt-get install -y --no-install-recommends live-build
+    apt-get install -y --no-install-recommends live-build debian-archive-keyring
+fi
+# 在 Ubuntu 构建机上做 Debian 系统时，必须装 Debian 的签名钥匙环，
+# 否则 debootstrap 校验 Release 会失败。
+if [ ! -f /usr/share/keyrings/debian-archive-keyring.gpg ]; then
+    apt-get update
+    apt-get install -y --no-install-recommends debian-archive-keyring
 fi
 
 echo "==> 准备构建目录: $OUT"
 mkdir -p "$OUT"
 cd "$OUT"
 
+# 关键：构建机是 Ubuntu，而目标是 Debian。必须用 --mode debian 强制走 Debian 源，
+# 否则 live-build 会去 archive.ubuntu.com 找 bookworm（不存在），构建必失败。
 lb config \
+    --mode debian \
     --distribution "$DIST" \
     --architecture "$ARCH" \
     --binary-images iso-hybrid \
     --archive-areas "main contrib non-free" \
+    --mirror-bootstrap "http://deb.debian.org/debian/" \
+    --mirror-chroot "http://deb.debian.org/debian/" \
+    --mirror-binary "http://deb.debian.org/debian/" \
     --bootappend-live "boot=live components hostname=MYROUTER username=root autologin quiet" \
     --apt-recommends false \
     --debian-installer false
