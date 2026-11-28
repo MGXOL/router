@@ -1,7 +1,5 @@
 name: 构建软路由安装 ISO
 
-# 把本项目上传到 GitHub 任意仓库后，本工作流会自动构建出 ISO，
-# 在 Actions 运行页面底部的 Artifacts 下载即可，不用自己装 Linux。
 on:
   push:
     branches: [main, master]
@@ -11,7 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     # 用 Debian bookworm 容器构建，避免 Ubuntu 上造 Debian 时的源和签名密钥不匹配
-    container:/n      image: debian:bookworm
+    container:
+      image: debian:bookworm
       options: --privileged
     steps:
       - name: 取出代码
@@ -23,7 +22,8 @@ jobs:
           apt-get install -y --no-install-recommends \
             live-build debootstrap dosfstools parted \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            curl ca-certificates xz-utils debian-archive-keyring
+            curl ca-certificates xz-utils debian-archive-keyring \
+            git
 
       - name: 构建 ISO
         run: bash build/make_iso.sh
