@@ -4,15 +4,19 @@ set -e
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
+# 核心包：缺了系统就用不了，必须装成功
 apt-get install -y --no-install-recommends \
     python3 python3-minimal \
-    dnsmasq ppp rp-pppoe \
+    dnsmasq ppp \
     iptables iproute2 ethtool \
     curl ca-certificates \
     whiptail dialog \
     linux-image-amd64 firmware-linux-free \
     debootstrap parted dosfstools grub-common grub-pc-bin grub-efi-amd64-bin \
     kmod net-tools smartmontools
+# 辅助包：不同发行版包名不一致（rp-pppoe / pppoe / pppoeconf），装不上也不阻断构建
+apt-get install -y --no-install-recommends pppoeconf || \
+    apt-get install -y --no-install-recommends rp-pppoe || true
 
 mkdir -p /etc/softrouter /var/log /var/lib/misc
 cp /opt/softrouter/etc/systemd/softrouter.service /lib/systemd/system/softrouter.service
