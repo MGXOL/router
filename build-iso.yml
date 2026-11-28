@@ -1,0 +1,38 @@
+name: 构建软路由安装 ISO
+
+# 把本项目上传到 GitHub 任意仓库后，本工作流会自动构建出 ISO，
+# 在 Actions 运行页面底部的 Artifacts 下载即可，不用自己装 Linux。
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v4
+
+      - name: 安装构建依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap dosfstools parted \
+            grub-common grub-pc-bin grub-efi-amd64-bin \
+            curl ca-certificates xz-utils
+
+      - name: 构建 ISO
+        run: sudo bash build/make_iso.sh
+
+      - name: 校验产物
+        run: |
+          ls -lh soft-router-*.iso
+          sha256sum soft-router-*.iso
+
+      - name: 上传 ISO 供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: soft-router-install-iso
+          path: soft-router-*.iso
+          retention-days: 90
