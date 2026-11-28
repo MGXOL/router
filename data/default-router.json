@@ -1,0 +1,62 @@
+{
+  "system": {
+    "hostname": "MYROUTER",
+    "timezone": "Asia/Shanghai",
+    "web_port": 8080,
+    "web_user": "admin",
+    "web_password": "admin"
+  },
+  "network": {
+    "wan": {
+      "mode": "pppoe",
+      "interface": "eth0",
+      "pppoe": {
+        "username": "",
+        "password": ""
+      },
+      "static": {
+        "ip": "",
+        "gateway": "",
+        "dns": "223.5.5.5"
+      }
+    },
+    "lan": {
+      "interface": "eth1",
+      "ip": "192.168.8.1",
+      "netmask": "255.255.255.0"
+    }
+  },
+  "dhcp": {
+    "enabled": true,
+    "start": "192.168.8.100",
+    "end": "192.168.8.200",
+    "lease": "24h"
+  },
+  "dns": {
+    "enabled": true,
+    "upstream": [
+      "223.5.5.5",
+      "119.29.29.29"
+    ],
+    "adblock": true,
+    "blocked_domains": [],
+    "cache_size": 4096
+  },
+  "proxy": {
+    "enabled": false,
+    "subscription_url": "",
+    "subscription_type": "auto",
+    "mode": "global",
+    "nodes": [],
+    "selected_node": "",
+    "tproxy_port": 7895,
+    "dns_port": 1053,
+    "bypass_reserved": true,
+    "last_update": ""
+  },
+  "firewall": {
+    "nat": true,
+    "block_wan_ping": false,
+    "upnp": false
+  }
+}
